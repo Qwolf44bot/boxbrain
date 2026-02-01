@@ -1,0 +1,35 @@
+# Render Blueprint - One-click deployment
+# Deploy: https://dashboard.render.com/select-repo?type=blueprint
+
+databases:
+  - name: boxbrain-db
+    databaseName: boxbrain
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: boxbrain
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm ci && npm run build && npm run db:push
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: boxbrain-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false  # Set manually in dashboard
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_STRIPE_PUBLIC_KEY
+        sync: false

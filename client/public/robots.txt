@@ -1,0 +1,11 @@
+# Box Brain - robots.txt
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://boxbrain.tech/sitemap.xml
+
+# Disallow auth/API routes
+Disallow: /api/
+Disallow: /auth/
+Disallow: /dashboard/

@@ -85,14 +85,19 @@ export function setupAuth(app: Express) {
       // Give new users free credits
       await storage.updateUserCredits(user.id, FREE_CREDITS);
 
-      // Set session
+      // Set session and explicitly save before responding
       req.session.userId = user.id;
-
-      res.status(201).json({
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        credits: FREE_CREDITS,
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error:", err);
+          return res.status(500).json({ error: "Account created but session failed. Please log in." });
+        }
+        res.status(201).json({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          credits: FREE_CREDITS,
+        });
       });
     } catch (error: any) {
       console.error("Signup error:", error);
@@ -118,14 +123,19 @@ export function setupAuth(app: Express) {
         return res.status(401).json({ error: "Invalid email or password" });
       }
 
-      // Set session
+      // Set session and explicitly save before responding
       req.session.userId = user.id;
-
-      res.json({
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        credits: user.credits,
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error:", err);
+          return res.status(500).json({ error: "Session could not be established. Please try again." });
+        }
+        res.json({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          credits: user.credits,
+        });
       });
     } catch (error: any) {
       console.error("Login error:", error);
